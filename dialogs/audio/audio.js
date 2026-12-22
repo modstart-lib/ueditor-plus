@@ -765,6 +765,8 @@
             uploader.on('error', function (code, param1, param2) {
                 if (code === 'F_EXCEED_SIZE') {
                     editor.getOpt('tipError')(lang.errorExceedSize + ' ' + (param1 / 1024 / 1024).toFixed(1) + 'MB');
+                } else if (code === 'Q_TYPE_DENIED') {
+                    editor.tipError(param1 && param1.size === 0 ? lang.errorEmptyFile : lang.errorFileType);
                 } else {
                     console.log('error', code, param1, param2);
                 }
