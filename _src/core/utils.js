@@ -459,7 +459,7 @@ var utils = (UE.utils = {
     unhtml: function (str, reg) {
         return str
             ? str.replace(
-                reg || /[&<">'](?:(amp|lt|ldquo|rdquo|quot|gt|#39|nbsp|#\d+);)?/g,
+                reg || /[&<">](?:(amp|lt|ldquo|rdquo|quot|gt|nbsp|#\d+);)?/g,
                 function (a, b) {
                     if (b) {
                         return a;
@@ -470,8 +470,7 @@ var utils = (UE.utils = {
                             '"': "&quot;",
                             "“": "&ldquo;",
                             "”": "&rdquo;",
-                            ">": "&gt;",
-                            "'": "&#39;"
+                            ">": "&gt;"
                         }[a];
                     }
                 }
@@ -1052,6 +1051,13 @@ var utils = (UE.utils = {
             }
         }
         return strArr.join("&");
+    },
+    /**
+     * Whether url is a relative address, which should not be prefixed with http://
+     * e.g. /picture?id=1, //cdn.example.com/a.js, #anchor, ?id=1, ./a.html, ../a.html
+     */
+    isRelativeUrl: function (url) {
+        return /^(?:\/|#|\?|\.\.?\/)/.test((url || "").replace(/^\s+|\s+$/g, ""));
     },
     formatUrl: function (url) {
         var u = url.replace(/&&/g, "&");

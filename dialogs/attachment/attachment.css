@@ -554,6 +554,38 @@
     background: url("./images/bg.png") repeat;
 }
 
+#online li.file-image-item {
+    height: 132px;
+}
+
+#online li div.file-wrapper.file-image {
+    position: relative;
+    width: 113px;
+    height: 113px;
+    border: 0;
+    background: none;
+    overflow: hidden;
+}
+
+#online li div.file-wrapper.file-image img {
+    display: block;
+}
+
+#online li span.file-title.file-image-title {
+    display: block;
+    padding: 0 3px;
+    margin: 3px 0 0 0;
+    font-size: 12px;
+    height: 15px;
+    line-height: 15px;
+    color: #555555;
+    text-align: center;
+    width: 107px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 #online li div span.file-title {
     display: block;
     padding: 0 3px;

@@ -243,27 +243,32 @@ UE.commands["insertimage"] = {
         } else {
             var html = [],
                 str = "",
-                ci;
+                ci,
+                esc = function (v) {
+                    return utils.unhtml(
+                        v === undefined || v === null ? "" : String(v)
+                    );
+                };
             ci = opt[0];
             if (opt.length == 1) {
                 str =
                     '<img src="' +
-                    ci.src +
+                    esc(ci.src) +
                     '" ' +
-                    (ci._src ? ' _src="' + ci._src + '" ' : "") +
-                    (ci.width ? 'width="' + ci.width + '" ' : "") +
-                    (ci.height ? ' height="' + ci.height + '" ' : "") +
+                    (ci._src ? ' _src="' + esc(ci._src) + '" ' : "") +
+                    (ci.width ? 'width="' + esc(ci.width) + '" ' : "") +
+                    (ci.height ? ' height="' + esc(ci.height) + '" ' : "") +
                     (ci["floatStyle"] == "left" || ci["floatStyle"] == "right"
-                        ? ' style="float:' + ci["floatStyle"] + ';"'
+                        ? ' style="float:' + esc(ci["floatStyle"]) + ';"'
                         : "") +
-                    (ci.title && ci.title != "" ? ' title="' + ci.title + '"' : "") +
-                    (ci.border && ci.border != "0" ? ' border="' + ci.border + '"' : "") +
-                    (ci.alt && ci.alt != "" ? ' alt="' + ci.alt + '"' : "") +
+                    (ci.title && ci.title != "" ? ' title="' + esc(ci.title) + '"' : "") +
+                    (ci.border && ci.border != "0" ? ' border="' + esc(ci.border) + '"' : "") +
+                    (ci.alt && ci.alt != "" ? ' alt="' + esc(ci.alt) + '"' : "") +
                     (ci.hspace && ci.hspace != "0"
-                        ? ' hspace = "' + ci.hspace + '"'
+                        ? ' hspace = "' + esc(ci.hspace) + '"'
                         : "") +
                     (ci.vspace && ci.vspace != "0"
-                        ? ' vspace = "' + ci.vspace + '"'
+                        ? ' vspace = "' + esc(ci.vspace) + '"'
                         : "") +
                     "/>";
                 if (ci["floatStyle"] == "center") {
@@ -278,18 +283,19 @@ UE.commands["insertimage"] = {
                             ? 'style="text-align: center" '
                             : "") +
                         '><img src="' +
-                        ci.src +
+                        esc(ci.src) +
                         '" ' +
-                        (ci.width ? 'width="' + ci.width + '" ' : "") +
-                        (ci._src ? ' _src="' + ci._src + '" ' : "") +
-                        (ci.height ? ' height="' + ci.height + '" ' : "") +
+                        (ci.width ? 'width="' + esc(ci.width) + '" ' : "") +
+                        (ci._src ? ' _src="' + esc(ci._src) + '" ' : "") +
+                        (ci.height ? ' height="' + esc(ci.height) + '" ' : "") +
                         ' style="' +
                         (ci["floatStyle"] && ci["floatStyle"] != "center"
-                            ? "float:" + ci["floatStyle"] + ";"
+                            ? "float:" + esc(ci["floatStyle"]) + ";"
                             : "") +
-                        (ci.border || "") +
+                        esc(ci.border || "") +
                         '" ' +
-                        (ci.title ? ' title="' + ci.title + '"' : "") +
+                        (ci.title ? ' title="' + esc(ci.title) + '"' : "") +
+                        (ci.alt ? ' alt="' + esc(ci.alt) + '"' : "") +
                         " /></p>";
                     html.push(str);
                 }

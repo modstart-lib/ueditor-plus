@@ -54,18 +54,21 @@ UE.plugin.register("insertfile", function () {
                         item,
                         icon,
                         title,
+                        url,
                         html = "",
                         URL = me.getOpt("UEDITOR_HOME_URL"),
                         iconDir = me.options.themePath + me.options.theme + "/exts/";
                     for (i = 0; i < filelist.length; i++) {
                         item = filelist[i];
                         icon = iconDir + getFileIcon(item.url);
-                        title =
-                            item.title || item.url.substr(item.url.lastIndexOf("/") + 1);
+                        title = utils.unhtml(
+                            item.title || item.url.substr(item.url.lastIndexOf("/") + 1)
+                        );
+                        url = utils.unhtml(item.url);
                         html +=
                             '<p>' +
                             '<a style="background:#EEE;padding:10px;border-radius:5px;line-height:1.5em;display:inline-flex;align-items:center;" href="' +
-                            item.url +
+                            url +
                             '" title="' +
                             title +
                             '" target="_blank">' +

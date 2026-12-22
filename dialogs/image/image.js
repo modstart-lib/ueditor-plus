@@ -18,6 +18,18 @@
         initButtons();
     };
 
+    /* 取文件显示名称：filename > original > title > URL 最后一段 */
+    function getFileTitle(data) {
+        if (!data) {
+            return '';
+        }
+        if (data.filename || data.original || data.title) {
+            return data.filename || data.original || data.title;
+        }
+        var url = (data.url || '').split('#')[0].split('?')[0];
+        return url.substr(url.lastIndexOf('/') + 1);
+    }
+
     /* 初始化tab标签 */
     function initTabs() {
         var tabs = $G('tabhead').children;
@@ -859,7 +871,7 @@
                 list.push({
                     src: prefix + data.url,
                     _src: prefix + data.url,
-                    alt: data.original,
+                    alt: getFileTitle(data),
                     floatStyle: align
                 });
             }
@@ -905,9 +917,12 @@
             /* 选中图片 */
             domUtils.on(this.container, 'click', function (e) {
                 var target = e.target || e.srcElement,
-                    li = target.parentNode;
+                    li = target;
 
-                if (li.tagName.toLowerCase() == 'li') {
+                while (li && li !== this && (!li.tagName || li.tagName.toLowerCase() != 'li')) {
+                    li = li.parentNode;
+                }
+                if (li && li.tagName && li.tagName.toLowerCase() == 'li') {
                     if (domUtils.hasClass(li, 'selected')) {
                         domUtils.removeClasses(li, 'selected');
                     } else {
@@ -980,13 +995,15 @@
         },
         /* 添加图片到列表界面上 */
         pushData: function (list) {
-            var i, item, img, icon, _this = this,
+            var i, item, img, wrapper, name, nameSpan, icon, _this = this,
                 urlPrefix = editor.getOpt('imageManagerUrlPrefix');
             for (i = 0; i < list.length; i++) {
                 if (list[i] && list[i].url) {
                     item = document.createElement('li');
+                    wrapper = document.createElement('div');
                     img = document.createElement('img');
                     icon = document.createElement('span');
+                    name = getFileTitle(list[i]);
 
                     domUtils.on(img, 'load', (function (image) {
                         return function () {
@@ -996,9 +1013,18 @@
                     img.width = 113;
                     img.setAttribute('src', urlPrefix + list[i].url + (list[i].url.indexOf('?') == -1 ? '?noCache=' : '&noCache=') + (+new Date()).toString(36));
                     img.setAttribute('_src', urlPrefix + list[i].url);
+                    domUtils.addClass(wrapper, 'image-wrapper');
                     domUtils.addClass(icon, 'icon');
 
-                    item.appendChild(img);
+                    wrapper.appendChild(img);
+                    item.appendChild(wrapper);
+                    nameSpan = document.createElement('span');
+                    nameSpan.appendChild(document.createTextNode(name));
+                    domUtils.addClass(nameSpan, 'image-title');
+                    nameSpan.setAttribute('title', name);
+                    item.appendChild(nameSpan);
+                    item.setAttribute('data-title', name);
+                    item.setAttribute('title', name);
                     item.appendChild(icon);
                     this.list.insertBefore(item, this.clearFloat);
                 }
@@ -1035,12 +1061,12 @@
             var i, lis = this.list.children, list = [], align = getAlign();
             for (i = 0; i < lis.length; i++) {
                 if (domUtils.hasClass(lis[i], 'selected')) {
-                    var img = lis[i].firstChild,
+                    var img = lis[i].getElementsByTagName('img')[0],
                         src = img.getAttribute('_src');
                     list.push({
                         src: src,
                         _src: src,
-                        alt: src.substr(src.lastIndexOf('/') + 1),
+                        alt: lis[i].getAttribute('data-title') || src.substr(src.lastIndexOf('/') + 1),
                         floatStyle: align
                     });
                 }

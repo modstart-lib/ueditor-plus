@@ -15,6 +15,30 @@
         initButtons();
     };
 
+    /* 取文件扩展名（忽略 URL 参数与锚点，统一小写） */
+    function getFileExt(url) {
+        var path = (url || '').split('#')[0].split('?')[0],
+            idx = path.lastIndexOf('.');
+        return idx == -1 ? '' : path.substr(idx + 1).toLowerCase();
+    }
+
+    /* 是否为图片后缀 */
+    function isImageExt(ext) {
+        return /^(png|jpg|jpeg|gif|bmp)$/.test(ext);
+    }
+
+    /* 取文件显示名称：filename > original > title > URL 最后一段 */
+    function getFileTitle(data) {
+        if (!data) {
+            return '';
+        }
+        if (data.filename || data.original || data.title) {
+            return data.filename || data.original || data.title;
+        }
+        var url = (data.url || '').split('#')[0].split('?')[0];
+        return url.substr(url.lastIndexOf('/') + 1);
+    }
+
     /* 初始化tab标签 */
     function initTabs() {
         var tabs = $G('tabhead').children;
@@ -598,7 +622,7 @@
                 data = this.fileList[i];
                 link = data.url;
                 list.push({
-                    title: data.original || link.substr(link.lastIndexOf('/') + 1),
+                    title: getFileTitle(data),
                     url: prefix + link
                 });
             }
@@ -645,9 +669,12 @@
             /* 选中图片 */
             domUtils.on(this.list, 'click', function (e) {
                 var target = e.target || e.srcElement,
-                    li = target.parentNode;
+                    li = target;
 
-                if (li.tagName.toLowerCase() == 'li') {
+                while (li && li !== this && (!li.tagName || li.tagName.toLowerCase() != 'li')) {
+                    li = li.parentNode;
+                }
+                if (li && li.tagName && li.tagName.toLowerCase() == 'li') {
                     if (domUtils.hasClass(li, 'selected')) {
                         domUtils.removeClasses(li, 'selected');
                     } else {
@@ -711,27 +738,33 @@
         },
         /* 添加图片到列表界面上 */
         pushData: function (list) {
-            var i, item, img, filetype, preview, icon, _this = this,
+            var i, item, img, filetype, isImage, name, nameSpan, preview, icon, _this = this,
                 urlPrefix = editor.getOpt('fileManagerUrlPrefix');
             for (i = 0; i < list.length; i++) {
                 if (list[i] && list[i].url) {
                     item = document.createElement('li');
                     icon = document.createElement('span');
-                    filetype = list[i].url.substr(list[i].url.lastIndexOf('.') + 1);
+                    filetype = getFileExt(list[i].url);
+                    isImage = isImageExt(filetype);
+                    name = getFileTitle(list[i]);
 
-                    if ("png|jpg|jpeg|gif|bmp".indexOf(filetype) != -1) {
-                        preview = document.createElement('img');
-                        domUtils.on(preview, 'load', (function (image) {
+                    if (isImage) {
+                        preview = document.createElement('div');
+                        img = document.createElement('img');
+                        domUtils.on(img, 'load', (function (image) {
                             return function () {
                                 _this.scale(image, image.parentNode.offsetWidth, image.parentNode.offsetHeight);
                             };
-                        })(preview));
-                        preview.width = 113;
-                        preview.setAttribute('src', urlPrefix + list[i].url + (list[i].url.indexOf('?') == -1 ? '?noCache=' : '&noCache=') + (+new Date()).toString(36));
+                        })(img));
+                        img.width = 113;
+                        img.setAttribute('src', urlPrefix + list[i].url + (list[i].url.indexOf('?') == -1 ? '?noCache=' : '&noCache=') + (+new Date()).toString(36));
+                        preview.appendChild(img);
+                        domUtils.addClass(preview, 'file-wrapper');
+                        domUtils.addClass(preview, 'file-image');
                     } else {
                         var ic = document.createElement('i'),
                             textSpan = document.createElement('span');
-                        textSpan.innerHTML = list[i].original || list[i].url.substr(list[i].url.lastIndexOf('/') + 1);
+                        textSpan.appendChild(document.createTextNode(name));
                         preview = document.createElement('div');
                         preview.appendChild(ic);
                         preview.appendChild(textSpan);
@@ -742,11 +775,19 @@
                     }
                     domUtils.addClass(icon, 'icon');
                     item.setAttribute('data-url', urlPrefix + list[i].url);
-                    if (list[i].original) {
-                        item.setAttribute('data-title', list[i].original);
-                    }
+                    item.setAttribute('data-title', name);
+                    item.setAttribute('title', name);
 
                     item.appendChild(preview);
+                    if (isImage) {
+                        domUtils.addClass(item, 'file-image-item');
+                        nameSpan = document.createElement('span');
+                        nameSpan.appendChild(document.createTextNode(name));
+                        domUtils.addClass(nameSpan, 'file-title');
+                        domUtils.addClass(nameSpan, 'file-image-title');
+                        nameSpan.setAttribute('title', name);
+                        item.appendChild(nameSpan);
+                    }
                     item.appendChild(icon);
                     this.list.insertBefore(item, this.clearFloat);
                 }

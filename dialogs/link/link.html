@@ -100,7 +100,7 @@
     function handleDialogOk() {
         var href = $G('href').value.replace(/^\s+|\s+$/g, '');
         if (href) {
-            if (!hrefStartWith(href, allowLinkProtocols)) {
+            if (!hrefStartWith(href, allowLinkProtocols) && !utils.isRelativeUrl(href)) {
                 href = "http://" + href;
             }
             var obj = {
@@ -132,7 +132,7 @@
         }
     };
     $G('href').onblur = function () {
-        if (!hrefStartWith(this.value, allowLinkProtocols)) {
+        if (!hrefStartWith(this.value, allowLinkProtocols) && !utils.isRelativeUrl(this.value)) {
             $G("msg").innerHTML = "<span style='color: red'>" + lang.httpPrompt + "</span>";
         } else {
             $G("msg").innerHTML = "";

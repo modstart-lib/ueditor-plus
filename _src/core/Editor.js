@@ -434,7 +434,7 @@
                 container.style.zIndex = options.zIndex;
                 var additionCssHtml = [];
                 for (var i in options.iframeCssUrlsAddition) {
-                    additionCssHtml.push("<link rel='stylesheet' type='text/css' href='" + utils.unhtml(options.iframeCssUrlsAddition[i]) + "'/>")
+                    additionCssHtml.push("<link rel='stylesheet' type='text/css' href='" + utils.unhtml(options.iframeCssUrlsAddition[i]).replace(/'/g, "&#39;") + "'/>")
                 }
                 var additionStylesHtml = [];
                 for (var i in options.iframeCssStylesAddition) {
@@ -454,7 +454,7 @@
                     "p{margin:5px 0;}</style>" +
                     (options.iframeCssUrl
                         ? "<link rel='stylesheet' type='text/css' href='" +
-                        utils.unhtml(options.iframeCssUrl) +
+                        utils.unhtml(options.iframeCssUrl).replace(/'/g, "&#39;") +
                         "'/>"
                         : "") +
                     (options.initialStyle
@@ -474,7 +474,7 @@
                     "</script>" +
                     (options.iframeJsUrl
                         ? "<script type='text/javascript' src='" +
-                        utils.unhtml(options.iframeJsUrl) +
+                        utils.unhtml(options.iframeJsUrl).replace(/'/g, "&#39;") +
                         "'></script>"
                         : "") +
                     "</html>";

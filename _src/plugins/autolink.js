@@ -115,7 +115,9 @@ UE.plugin.register(
                                 href = a
                                     .getAttribute("href")
                                     .replace(new RegExp(domUtils.fillChar, "g"), "");
-                                href = /^(?:https?:\/\/)/gi.test(href)
+                                href = /^(?:https?:\/\/|ssh:\/\/|ftp:\/\/|file:\/)/i.test(
+                                    href
+                                )
                                     ? href
                                     : "http://" + href;
                                 a.setAttribute("_src", utils.html(href));

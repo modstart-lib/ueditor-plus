@@ -88,6 +88,41 @@ UE.plugins["fiximgclick"] = (function () {
 
                 me.startPos.x = me.startPos.y = 0;
                 me.isDraging = false;
+                // Keep the scale frame attached to the image when the editor
+                // iframe content scrolls (autoHeightEnabled: false)
+                domUtils.on(
+                    me.editor.window,
+                    "scroll",
+                    me.proxy(me._onScroll, me)
+                );
+            },
+            _onScroll: function () {
+                var me = this;
+                if (
+                    me.resizer.style.display === "none" ||
+                    !me.target ||
+                    me.dragId !== -1 ||
+                    !me.target.parentNode
+                ) {
+                    return;
+                }
+                var docEl = me.editor.document.documentElement,
+                    rect = me.target.getBoundingClientRect(),
+                    fitsInViewport =
+                        rect.left >= 0 &&
+                        rect.top >= 0 &&
+                        rect.right <= docEl.clientWidth &&
+                        rect.bottom <= docEl.clientHeight;
+                if (fitsInViewport) {
+                    me.attachTo(me.target);
+                } else {
+                    // Hide the frame instead of letting it detach from the
+                    // clipped part of the image. Skip the selection reset in
+                    // hide(), which would scroll the iframe back to the image.
+                    me._suppressSelection = true;
+                    me.hide();
+                    me._suppressSelection = false;
+                }
             },
             _eventHandler: function (e) {
                 var me = this;
@@ -358,7 +393,7 @@ UE.plugins["fiximgclick"] = (function () {
                             domUtils.un(document, "keydown", _keyDownHandler);
                             domUtils.un(document, "mousedown", _mouseDownHandler);
                             var target = imageScale.target;
-                            if (target.parentNode) {
+                            if (target.parentNode && !imageScale._suppressSelection) {
                                 me.selection.getRange().selectNode(target).select();
                             }
                         });

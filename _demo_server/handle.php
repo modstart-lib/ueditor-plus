@@ -131,6 +131,7 @@ switch ($action) {
             $list[] = [
                 'url' => 'https://ms-assets.modstart.com/demo/modstart.jpg',
                 'mtime' => time(),
+                'filename' => 'demo' . $i . '.jpg',
             ];
         }
         $result = [
@@ -159,9 +160,15 @@ switch ($action) {
         // 文件列表
         $list = [];
         for ($i = 0; $i < 20; $i++) {
+            $isImage = $i % 2 == 0;
+            $ext = $isImage ? 'jpg' : 'zip';
             $list[] = [
-                'url' => 'https://ms-assets.modstart.com/demo/modstart.jpg',
+                'url' => $isImage
+                    ? 'https://ms-assets.modstart.com/demo/modstart.jpg'
+                    : 'https://ms-assets.modstart.com/demo/demo.' . $ext,
                 'mtime' => time(),
+                'filename' => $isImage ? '测试图片' . $i . '.jpg' : '测试文档' . $i . '.zip',
+                'original' => $isImage ? '测试图片' . $i . '.jpg' : '测试文档' . $i . '.zip',
             ];
         }
         $result = [
